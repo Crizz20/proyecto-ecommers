@@ -6,11 +6,10 @@ import "../../styles/auth.css";
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center auth-background">
-      <Suspense fallback={<div>Loading...</div>}>
+    <div className="auth-shell">
+      <Suspense fallback={<div className="auth-shell">Cargando...</div>}>
         <LoginForm />
       </Suspense>
     </div>
   );
 }
-

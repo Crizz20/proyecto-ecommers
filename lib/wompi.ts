@@ -1,21 +1,37 @@
-// lib/wompi.ts
-export const WOMPI_CONFIG = {
-  // Sandbox (pruebas)
-  sandbox: {
-    publicKey: process.env.NEXT_PUBLIC_WOMPI_PUBLIC_KEY_SANDBOX,
-    privateKey: process.env.WOMPI_PRIVATE_KEY_SANDBOX,
-    apiUrl: "https://sandbox.wompi.co/v1",
-  },
-  // Producción
-  production: {
-    publicKey: process.env.NEXT_PUBLIC_WOMPI_PUBLIC_KEY_PROD,
-    privateKey: process.env.WOMPI_PRIVATE_KEY_PROD,
-    apiUrl: "https://production.wompi.co/v1",
-  },
-};
+import { createHash } from "node:crypto";
 
-// Determinar el ambiente actual
-export const WOMPI_ENV = process.env.NODE_ENV === "production" ? "production" : "sandbox";
-export const WOMPI_API_URL = WOMPI_CONFIG[WOMPI_ENV].apiUrl;
-export const WOMPI_PUBLIC_KEY = WOMPI_CONFIG[WOMPI_ENV].publicKey;
-export const WOMPI_PRIVATE_KEY = WOMPI_CONFIG[WOMPI_ENV].privateKey;
+export const WOMPI_PUBLIC_KEY = process.env.NEXT_PUBLIC_WOMPI_PUBLIC_KEY;
+export const WOMPI_PRIVATE_KEY = process.env.WOMPI_PRIVATE_KEY;
+export const WOMPI_INTEGRITY_SECRET = process.env.WOMPI_INTEGRITY_SECRET;
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
+
+export const WOMPI_CURRENCY = "COP";
+
+/**
+ * Genera la firma de integridad que exige Wompi:
+ * SHA-256 de `reference + amountInCents + currency + integritySecret`.
+ */
+export function generateIntegritySignature(
+  reference: string,
+  amountInCents: number,
+  currency: string = WOMPI_CURRENCY
+): string {
+  const payload = `${reference}${amountInCents}${currency}${
+    WOMPI_INTEGRITY_SECRET ?? ""
+  }`;
+  return createHash("sha256").update(payload).digest("hex");
+}
+
+/**
+ * Lista de variables de entorno de Wompi que faltan. Se usa en el endpoint
+ * para responder con un error claro en lugar de enviar `undefined`.
+ */
+export function missingWompiVariables(): string[] {
+  const missing: string[] = [];
+
+  if (!WOMPI_PUBLIC_KEY) missing.push("NEXT_PUBLIC_WOMPI_PUBLIC_KEY");
+  if (!WOMPI_INTEGRITY_SECRET) missing.push("WOMPI_INTEGRITY_SECRET");
+  if (!APP_URL) missing.push("NEXT_PUBLIC_APP_URL");
+
+  return missing;
+}

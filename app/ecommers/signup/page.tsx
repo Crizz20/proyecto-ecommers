@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import InputCustom from "../../components/common/input";
 import "../../styles/auth.css";
 
@@ -8,9 +9,10 @@ export default function SignUpPage() {
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const nombre = (e.target as HTMLFormElement).name.valueOf;
-    const correo = (e.target as HTMLFormElement).email.value;
-    const contrasena = (e.target as HTMLFormElement).password.value;
+    const form = e.target as HTMLFormElement;
+    const nombre = form.nombre.value;
+    const correo = form.email.value;
+    const contrasena = form.password.value;
 
     const res = await fetch("/api/usuarios/register", {
       method: "POST",
@@ -29,37 +31,62 @@ export default function SignUpPage() {
   };
 
   return (
-    <>
-      {/* Opción para continuar sin registrarse */}
-      <div className="auth-continue-section">
-        <h3>¿Prefieres continuar sin crear cuenta?</h3>
-        <Link href="/ecommers" className="continue-shopping-link">
-          ← Continuar comprando
-        </Link>
-      </div>
+    <div className="auth-shell">
+      <div className="auth-grid">
+        <div className="auth-brand">
+          <Link href="/ecommers" className="auth-brand-logo">
+            ByteMarket<span className="logo-dot">.</span>
+          </Link>
+          <p className="auth-brand-text">
+            Crea tu cuenta para seguir tus pedidos, guardar tus favoritos y
+            comprar tecnología, moda, calzado y relojería.
+          </p>
+          <Link href="/ecommers" className="auth-brand-foot">
+            <ArrowLeft size={15} aria-hidden />
+            Continuar comprando
+          </Link>
+        </div>
 
-      {/* Formulario de registro */}
-      <div className="form-wrapper">
-        <div className="form-container">
-          <p className="title">Create your account</p>
-          <form className="form" onSubmit={handleRegister}>
-            <input type="text" name="name" placeholder="Name" className="input" />
-            <input type="email" name="email" placeholder="Email" className="input" />
+        <div className="auth-panel">
+          <span className="kicker">Registro</span>
+          <h1 className="auth-title">Crea tu cuenta</h1>
+
+          <form className="auth-form" onSubmit={handleRegister}>
+            <input
+              type="text"
+              name="nombre"
+              placeholder="Nombre"
+              className="input"
+              required
+            />
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              className="input"
+              required
+            />
             <InputCustom
               isPassword={true}
               name="password"
               className="input"
-              placeholder="Password"
+              placeholder="Contraseña"
+              required
+              minLength={6}
             />
-            <button className="form-btn" type="submit">Sign up</button>
+            <button className="auth-submit" type="submit">
+              Crear cuenta
+            </button>
           </form>
-          <p className="sign-up-label">
-            Already have an account?{" "}
-            <a href="/ecommers/login" className="sign-up-link">Log in</a>
+
+          <p className="auth-alt">
+            ¿Ya tienes cuenta?{" "}
+            <Link href="/ecommers/login" className="auth-link">
+              Inicia sesión
+            </Link>
           </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }
-

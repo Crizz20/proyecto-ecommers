@@ -1,41 +1,69 @@
-# 🎨 Proyecto de Cómic Digital — *[Nombre del Cómic]*
+# ByteMarket
 
-Una experiencia interactiva creada con **[Next.js / React / HTML / tu stack]**, que combina arte, narrativa y tecnología.  
-Este proyecto presenta el cómic *"[Título del cómic]"*, desarrollado como parte de [curso / proyecto personal / iniciativa artística].
+Tienda online curada de **tecnología, moda, calzado (tenis), relojes y accesorios**. Catálogo multi-categoría con autenticación, carrito, perfil de usuario y pago en línea con Wompi.
 
----
+## Stack
 
-## 📖 Sinopsis
+| Área | Herramienta |
+|------|-------------|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI | React 19 + TypeScript |
+| Estilos | Tailwind CSS 4 + CSS propio con tokens (`app/globals.css`, `app/styles/`) |
+| Iconos | `lucide-react` |
+| Base de datos | PostgreSQL (`pg`) |
+| Auth | JWT (`jsonwebtoken`) + `bcryptjs` |
+| Pagos | Wompi (Widget Checkout + firma de integridad) |
 
+## Sistema de diseño
 
-Por ejemplo:  
-“En un futuro dominado por las máquinas, una joven artista descubre que el arte puede ser la última forma de libertad. Este cómic explora la resistencia creativa en una era digital oscura.”
+La identidad visual está documentada en [`DESIGN.md`](./DESIGN.md): papel cálido, tinta profunda, acento bermellón, tipografía Archivo Black + DM Sans cargada con `next/font`, bordes nítidos y sombra dura tipo imprenta. Toda página nueva debe reutilizar esos tokens.
 
----
-
-
-
-## 🚀 Tecnologías utilizadas
-
-| Tipo | Herramienta |
-|------|--------------|
-| **Frontend** | Next.js / React |
-| **Estilos** | Tailwind CSS / CSS Modules |
-| **Gestión de imágenes** | Local assets |
-| **Hosting** | Vercel |
-
-
----
-
-## 🧠 Estructura del proyecto
+## Estructura
 
 ```plaintext
-📦 comic-digital/
- ┣ 📂 public/              # Imágenes, sonidos, recursos estáticos
- ┣ 📂 pages/               # Rutas principales del cómic
- ┣ 📂 components/          # Componentes (Navbar, Gallery, PageViewer, etc.)
- ┣ 📂 styles/              # Estilos CSS o Tailwind
- ┣ 📂 data/                # Archivos JSON o scripts con la historia
- ┣ 📜 README.md            # Este archivo
- ┣ 📜 package.json         # Dependencias
- ┗ 📜 next.config.js       # Configuración de Next.js
+ecommers/
+ ┣ app/
+ ┃  ┣ api/                  # Rutas de API (productos, categorías, usuarios, pagos)
+ ┃  ┣ components/           # Navbar, ProductStore, LoginForm, FormularioPago, InputCustom
+ ┃  ┣ context/              # AuthContext (sesión + perfil)
+ ┃  ┣ ecommers/             # Tienda, carrito, pago, perfil, login, signup, detalle
+ ┃  ┣ styles/               # ecommers.css, carrito.css, pago.css, perfil.css, auth.css
+ ┃  ┣ globals.css           # Tokens del sistema de diseño
+ ┃  ┗ layout.tsx            # Fuentes y layout raíz
+ ┣ lib/                     # db, cart, wompi, config
+ ┣ types/                   # Tipos compartidos
+ ┣ .env.example             # Variables de entorno requeridas
+ ┣ DESIGN.md                # Contrato visual
+ ┗ README.md
+```
+
+## Puesta en marcha
+
+```bash
+npm install
+cp .env.example .env   # completa las variables
+npm run dev
+```
+
+Variables principales (ver `.env.example`):
+
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `NEXT_PUBLIC_WOMPI_PUBLIC_KEY`, `WOMPI_PRIVATE_KEY`, `WOMPI_INTEGRITY_SECRET`
+- `NEXT_PUBLIC_APP_URL`
+
+## Scripts
+
+| Comando | Descripción |
+|---------|-------------|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Build de producción |
+| `npm run start` | Servir el build |
+| `npm run lint` | ESLint |
+
+## Flujo de compra
+
+1. Explora el catálogo y filtra por categoría o búsqueda.
+2. Agrega productos al carrito y elige envío (recogida o domicilio).
+3. Inicia sesión y confirma el pago con Wompi.
+4. Revisa el comprobante en `/ecommers/pago-confirmacion`.

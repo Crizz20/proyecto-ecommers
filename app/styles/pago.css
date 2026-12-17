@@ -1,498 +1,209 @@
-/* ====== PAGO PAGE ====== */
-
-.pago-container {
-  background-color: #0d1117;
-  min-height: calc(100vh - 72px);
-  padding: 2rem 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-}
+/* ================= Pago ================= */
 
 .pago-page {
   width: 100%;
-  max-width: 100%;
-  padding: 0 1rem;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.pago-container {
+  width: 100%;
 }
 
 .pago-header {
   text-align: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 2px solid #30363d;
-  width: 100%;
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: var(--border-ink);
 }
 
 .pago-header h2 {
-  color: #2dd4bf;
-  font-size: 2rem;
-  margin: 0 0 0.75rem;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
+  font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+  margin-bottom: 0.4rem;
 }
 
 .pago-header p {
-  color: #8b949e;
-  font-size: 1rem;
-  margin: 0;
+  color: var(--ink-soft);
 }
 
 .pago-header strong {
-  color: #2dd4bf;
+  color: var(--red-deep);
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
 
-/* Form layout */
 .pago-form {
-  background-color: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 12px;
-  padding: 2.5rem;
-  width: 100%;
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
+  padding: 2rem;
+  background-color: var(--paper-bone);
+  border: var(--border-ink-heavy);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-print-sm);
 }
 
-/* Sections */
 .pago-section {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-}
-
-.pago-section-full {
-  width: 100%;
+  gap: 1rem;
 }
 
 .pago-section h3 {
-  color: #f7f7f7;
   font-size: 1.15rem;
-  margin: 0 0 0.75rem;
-  font-weight: 700;
-  border-bottom: 2px solid #2dd4bf;
-  padding-bottom: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.25rem;
+  border-bottom: var(--border-ink);
 }
 
-/* Form groups */
 .pago-form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .pago-form-group label {
-  color: #f7f7f7;
   font-weight: 600;
   font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
 }
 
 .pago-input {
-  background-color: #0d1117;
-  border: 1.5px solid #30363d;
-  color: #f7f7f7;
-  padding: 0.875rem 1rem;
-  border-radius: 8px;
+  font-family: var(--font-body);
   font-size: 0.95rem;
-  font-family: 'Courier New', monospace;
-  transition: all 0.3s;
+  padding: 0.75rem 0.9rem;
+  background-color: var(--paper);
+  border: var(--border-ink);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
 }
 
 .pago-input::placeholder {
-  color: #6e7681;
+  color: var(--ink-mute);
 }
 
 .pago-input:focus {
   outline: none;
-  border-color: #2dd4bf;
-  background-color: rgba(45, 212, 191, 0.05);
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
 }
 
 .pago-input:disabled {
-  opacity: 0.7;
+  background-color: var(--paper-deep);
+  color: var(--ink-soft);
   cursor: not-allowed;
-  background-color: #0b1622;
 }
 
-/* Form row */
-.pago-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 1rem;
-}
-
-.pago-form-row .pago-form-group {
-  margin-bottom: 0;
-}
-
-.pago-form-row .pago-input {
-  text-align: center;
-  letter-spacing: 0.5px;
-}
-
-/* Security note */
 .pago-security-note {
-  background-color: #0d3d1a;
-  border: 1.5px solid #238636;
-  border-radius: 8px;
-  padding: 1.25rem;
-  margin: 0;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  background-color: var(--paper);
+  border: var(--border-ink);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
 }
 
 .pago-security-note p {
-  color: #3fb950;
-  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
-  font-weight: 500;
 }
 
-/* Actions */
 .pago-actions {
   display: flex;
-  gap: 1rem;
-  margin-top: 0.5rem;
-  width: 100%;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.pago-btn-submit,
+.pago-btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .pago-btn-submit {
   flex: 1;
-  background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
-  color: #0d1117;
-  border: none;
-  padding: 1.1rem;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s;
-  text-transform: uppercase;
-  letter-spacing: 0.75px;
-  box-shadow: 0 4px 12px rgba(45, 212, 191, 0.2);
+  background-color: var(--red);
+  border: 1.5px solid var(--red);
+  color: var(--paper);
 }
 
 .pago-btn-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(45, 212, 191, 0.4);
+  background-color: var(--red-deep);
+  border-color: var(--red-deep);
 }
 
 .pago-btn-submit:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
-  transform: none;
 }
 
-/* Info */
+.pago-btn-cancel {
+  flex: 1;
+  background-color: transparent;
+  border: var(--border-ink);
+  color: var(--ink);
+}
+
+.pago-btn-cancel:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
 .pago-info {
   text-align: center;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid #30363d;
-  width: 100%;
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: var(--border-ink);
 }
 
 .pago-info p {
-  color: #8b949e;
+  color: var(--ink-mute);
   font-size: 0.85rem;
-  margin: 0;
 }
 
 .pago-info a {
-  color: #2dd4bf;
+  color: var(--cobalt);
   text-decoration: none;
   font-weight: 600;
-  transition: color 0.3s;
 }
 
 .pago-info a:hover {
-  color: #58a6ff;
   text-decoration: underline;
 }
 
-/* ====== RESPONSIVE ====== */
-@media (max-width: 1024px) {
-  .pago-container {
-    padding: 1.5rem 0.75rem;
-  }
-  
-  .pago-form {
-    max-width: 600px;
-    padding: 2rem;
-  }
-  
-  .pago-header {
-    max-width: 600px;
-  }
-  
-  .pago-info {
-    max-width: 600px;
-  }
+.pago-section-full p {
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
 }
 
-@media (max-width: 768px) {
-  .pago-container {
-    padding: 1.25rem 1rem;
-    min-height: auto;
-  }
-
-  .pago-form {
-    max-width: 100%;
-    max-width: 600px;
-    padding: 1.5rem;
-    gap: 1.5rem;
-  }
-
-  .pago-header {
-    max-width: 100%;
-    max-width: 600px;
-    padding-bottom: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .pago-header h2 {
-    font-size: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .pago-header p {
-    font-size: 0.95rem;
-  }
-
-  .pago-header strong {
-    font-size: 1.1rem;
-  }
-
-  .pago-section h3 {
-    font-size: 1rem;
-    margin-bottom: 0.6rem;
-    padding-bottom: 0.5rem;
-  }
-
-  .pago-form-group label {
-    font-size: 0.85rem;
-  }
-
-  .pago-input {
-    font-size: 0.9rem;
-    padding: 0.8rem 0.9rem;
-  }
-
-  .pago-form-row {
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .pago-btn-submit {
-    padding: 1rem;
-    font-size: 0.95rem;
-  }
-
-  .pago-security-note {
-    padding: 1rem;
-  }
-
-  .pago-security-note p {
-    font-size: 0.9rem;
-  }
-
-  .pago-info {
-    max-width: 100%;
-    max-width: 600px;
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-  }
-
-  .pago-info p {
-    font-size: 0.8rem;
-  }
+.pago-section-full strong {
+  color: var(--ink);
 }
 
 @media (max-width: 600px) {
-  .pago-container {
-    padding: 1rem 0.75rem;
+  .pago-page {
+    padding: 1.75rem 1rem 3rem;
   }
 
   .pago-form {
-    max-width: 100%;
     padding: 1.25rem;
-    gap: 1rem;
-    border-radius: 10px;
   }
 
-  .pago-header {
-    padding: 0.75rem 0;
-    margin-bottom: 1.25rem;
-    border-bottom: 1.5px solid #30363d;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .pago-header h2 {
-    font-size: 1.3rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .pago-header p {
-    font-size: 0.9rem;
-  }
-
-  .pago-header strong {
-    font-size: 1rem;
-  }
-
-  .pago-section h3 {
-    font-size: 0.95rem;
-    margin-bottom: 0.5rem;
-    padding-bottom: 0.5rem;
-  }
-
-  .pago-form-group {
-    gap: 0.35rem;
-  }
-
-  .pago-form-group label {
-    font-size: 0.8rem;
-  }
-
-  .pago-input {
-    font-size: 0.85rem;
-    padding: 0.7rem 0.8rem;
-    border-radius: 6px;
-  }
-
-  .pago-form-row {
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
-  }
-
-  .pago-btn-submit {
-    padding: 0.9rem;
-    font-size: 0.85rem;
-  }
-
-  .pago-security-note {
-    padding: 0.875rem;
-    border-radius: 6px;
-  }
-
-  .pago-security-note p {
-    font-size: 0.8rem;
-  }
-
-  .pago-info {
-    margin-top: 1.25rem;
-    padding-top: 0.875rem;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .pago-info p {
-    font-size: 0.75rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .pago-container {
-    padding: 0.75rem 0.5rem;
-  }
-
-  .pago-form {
-    padding: 1rem;
-    gap: 0.875rem;
-    border-radius: 8px;
-  }
-
-  .pago-header {
-    padding: 0.5rem 0;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid #30363d;
-  }
-
-  .pago-header h2 {
-    font-size: 1.1rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .pago-header p {
-    font-size: 0.8rem;
-  }
-
-  .pago-header strong {
-    font-size: 0.9rem;
-  }
-
-  .pago-section h3 {
-    font-size: 0.85rem;
-    margin-bottom: 0.5rem;
-    padding-bottom: 0.4rem;
-  }
-
-  .pago-form-group {
-    gap: 0.3rem;
-  }
-
-  .pago-form-group label {
-    font-size: 0.75rem;
-    letter-spacing: 0.2px;
-  }
-
-  .pago-input {
-    font-size: 0.8rem;
-    padding: 0.65rem 0.7rem;
-    border-radius: 6px;
-  }
-
-  .pago-input::placeholder {
-    font-size: 0.75rem;
-  }
-
-  .pago-form-row {
-    gap: 0.5rem;
-  }
-
-  .pago-btn-submit {
-    padding: 0.8rem;
-    font-size: 0.8rem;
-    letter-spacing: 0.3px;
-  }
-
-  .pago-security-note {
-    padding: 0.75rem;
-    border-radius: 6px;
-  }
-
-  .pago-security-note p {
-    font-size: 0.75rem;
-  }
-
-  .pago-info {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-  }
-
-  .pago-info p {
-    font-size: 0.7rem;
-  }
-
-  .pago-info a {
-    font-size: 0.7rem;
+  .pago-actions {
+    flex-direction: column;
   }
 }

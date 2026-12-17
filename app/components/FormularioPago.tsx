@@ -1,10 +1,18 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { Lock } from "lucide-react";
 
 import "../styles/ecommers.css";
 import "../styles/pago.css";
+import {
+  writeCart,
+  type CartItem,
+  type ShippingMethod,
+} from "@/lib/cart";
 
 interface FormularioPagoProps {
+  items: CartItem[];
+  shippingMethod: ShippingMethod;
   monto: number;
   email: string;
   nombre: string;
@@ -12,7 +20,74 @@ interface FormularioPagoProps {
   onError?: (error: string) => void;
 }
 
+interface WompiTransaction {
+  id?: string;
+  status?: string;
+}
+
+interface WompiResult {
+  transaction?: WompiTransaction;
+}
+
+interface WidgetCheckoutInstance {
+  open: (callback: (result: WompiResult) => void) => void;
+}
+
+interface WidgetCheckoutConfig {
+  currency: string;
+  amountInCents: number;
+  reference: string;
+  publicKey: string;
+  signature: { integrity: string };
+  redirectUrl: string;
+  customerData: { email: string; fullName: string };
+}
+
+type WidgetCheckoutConstructor = new (
+  config: WidgetCheckoutConfig
+) => WidgetCheckoutInstance;
+
+type WompiWindow = Window & { WidgetCheckout?: WidgetCheckoutConstructor };
+
+function loadWompiWidget(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof window === "undefined") {
+      reject(new Error("No se pudo cargar el widget de Wompi"));
+      return;
+    }
+
+    if ((window as WompiWindow).WidgetCheckout) {
+      resolve();
+      return;
+    }
+
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://checkout.wompi.co/widget.js"]'
+    );
+
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener(
+        "error",
+        () => reject(new Error("No se pudo cargar el widget de Wompi")),
+        { once: true }
+      );
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.wompi.co/widget.js";
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () =>
+      reject(new Error("No se pudo cargar el widget de Wompi"));
+    document.body.appendChild(script);
+  });
+}
+
 export default function FormularioPago({
+  items,
+  shippingMethod,
   monto,
   email,
   nombre,
@@ -20,107 +95,84 @@ export default function FormularioPago({
   onError,
 }: FormularioPagoProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [scriptLoaded, setScriptLoaded] = useState(false);
-  const [cardToken, setCardToken] = useState("");
-  const [formData, setFormData] = useState({
-    numeroTarjeta: "",
-    mesVencimiento: "",
-    anoVencimiento: "",
-    cvv: "",
-  });
+  const [error, setError] = useState("");
 
-  // Cargar script de Wompi
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const widget = (window as any).WidgetCheckout;
-      if (!widget) {
-        const script = document.createElement("script");
-        script.src = "https://checkout.wompi.co/widget.js";
-        script.async = true;
-        script.onload = () => {
-          setScriptLoaded(true);
-        };
-        document.body.appendChild(script);
-      } else {
-        setScriptLoaded(true);
-      }
-    }
-  }, []);
-
-  const handleCardChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    
-    // Validaciones por campo
-    if (name === "numeroTarjeta") {
-      const cleaned = value.replace(/\D/g, "");
-      if (cleaned.length <= 16) {
-        setFormData((prev) => ({ ...prev, numeroTarjeta: cleaned }));
-      }
-    } else if (name === "mesVencimiento") {
-      const cleaned = value.replace(/\D/g, "");
-      if (cleaned.length <= 2 && parseInt(cleaned) <= 12) {
-        setFormData((prev) => ({ ...prev, mesVencimiento: cleaned }));
-      }
-    } else if (name === "anoVencimiento") {
-      const cleaned = value.replace(/\D/g, "");
-      if (cleaned.length <= 2) {
-        setFormData((prev) => ({ ...prev, anoVencimiento: cleaned }));
-      }
-    } else if (name === "cvv") {
-      const cleaned = value.replace(/\D/g, "");
-      if (cleaned.length <= 3) {
-        setFormData((prev) => ({ ...prev, cvv: cleaned }));
-      }
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handlePagar = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError("");
     setIsLoading(true);
 
     try {
-      // Validar datos
-      if (
-        !formData.numeroTarjeta ||
-        !formData.mesVencimiento ||
-        !formData.anoVencimiento ||
-        !formData.cvv
-      ) {
-        throw new Error("Por favor completa todos los campos de la tarjeta");
-      }
-
-      // Si tienes Wompi Widget, usaría el token generado
-      // Por ahora, usaremos una transacción directa
-
-      const response = await fetch("/api/pagos/procesar", {
+      const res = await fetch("/api/pagos/procesar", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          monto: monto,
-          moneda: "COP",
-          descripcion: `Compra por $${monto.toLocaleString()}`,
-          email: email,
-          nombre: nombre,
-          token: cardToken || "token_de_prueba",
+          items: items.map((item) => ({
+            id: item.id,
+            cantidad: item.cantidad,
+          })),
+          shippingMethod,
         }),
       });
 
-      const data = await response.json();
+      const data = await res.json();
 
-      if (response.ok) {
-        console.log("Pago exitoso:", data);
-        if (onSuccess) onSuccess(data.transactionId);
-        alert("¡Pago procesado exitosamente!");
-      } else {
-        throw new Error(data.msg || "Error al procesar el pago");
+      if (!res.ok) {
+        throw new Error(data.msg || "No se pudo preparar el pago");
       }
-    } catch (error: any) {
-      console.error("Error:", error);
-      if (onError) onError(error.message);
-      alert(`Error: ${error.message}`);
-    } finally {
+
+      await loadWompiWidget();
+
+      const WidgetCheckout = (window as WompiWindow).WidgetCheckout;
+      if (!WidgetCheckout) {
+        throw new Error("El widget de Wompi no está disponible");
+      }
+
+      const checkout = new WidgetCheckout({
+        currency: data.currency,
+        amountInCents: data.amountInCents,
+        reference: data.reference,
+        publicKey: data.publicKey,
+        signature: { integrity: data.signature },
+        redirectUrl: data.redirectUrl,
+        customerData: { email, fullName: nombre },
+      });
+
+      checkout.open((result) => {
+        const transaction = result?.transaction;
+
+        if (!transaction?.id) {
+          setIsLoading(false);
+          return;
+        }
+
+        if (transaction.status === "DECLINED" || transaction.status === "ERROR") {
+          const message =
+            "El pago fue rechazado. Intenta con otro medio de pago.";
+          setError(message);
+          onError?.(message);
+          setIsLoading(false);
+          return;
+        }
+
+        // El pago se aprobó o quedó pendiente: vaciar el carrito y confirmar.
+        writeCart({ items: [], shippingMethod });
+        const confirmationUrl = `/ecommers/pago-confirmacion?id=${encodeURIComponent(
+          transaction.id
+        )}`;
+
+        if (onSuccess) {
+          onSuccess(transaction.id);
+        } else {
+          window.location.href = confirmationUrl;
+        }
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Error al procesar el pago";
+      console.error("Error:", err);
+      setError(message);
+      onError?.(message);
       setIsLoading(false);
     }
   };
@@ -128,14 +180,15 @@ export default function FormularioPago({
   return (
     <div className="pago-container">
       <div className="pago-header">
-        <h2>Información de Pago</h2>
-        <p>Monto a pagar: <strong>${monto.toLocaleString("es-CO")}</strong></p>
+        <h2>Información de pago</h2>
+        <p>
+          Monto a pagar: <strong>${monto.toLocaleString("es-CO")}</strong>
+        </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="pago-form">
-        {/* Información del cliente */}
+      <form onSubmit={handlePagar} className="pago-form">
         <div className="pago-section pago-section-full">
-          <h3>Datos del Cliente</h3>
+          <h3>Datos del cliente</h3>
           <div className="pago-form-group">
             <label>Nombre</label>
             <input type="text" value={nombre} disabled className="pago-input" />
@@ -146,85 +199,32 @@ export default function FormularioPago({
           </div>
         </div>
 
-        {/* Información de la tarjeta */}
-        <div className="pago-section pago-section-full">
-          <h3>Datos de la Tarjeta</h3>
-          
-          <div className="pago-form-group">
-            <label>Número de Tarjeta</label>
-            <input
-              type="text"
-              name="numeroTarjeta"
-              value={formData.numeroTarjeta}
-              onChange={handleCardChange}
-              placeholder="1234 5678 9012 3456"
-              maxLength={16}
-              className="pago-input"
-              required
-            />
-          </div>
-
-          <div className="pago-form-row">
-            <div className="pago-form-group">
-              <label>Mes Vencimiento</label>
-              <input
-                type="text"
-                name="mesVencimiento"
-                value={formData.mesVencimiento}
-                onChange={handleCardChange}
-                placeholder="MM"
-                maxLength={2}
-                className="pago-input"
-                required
-              />
-            </div>
-            <div className="pago-form-group">
-              <label>Año Vencimiento</label>
-              <input
-                type="text"
-                name="anoVencimiento"
-                value={formData.anoVencimiento}
-                onChange={handleCardChange}
-                placeholder="YY"
-                maxLength={2}
-                className="pago-input"
-                required
-              />
-            </div>
-            <div className="pago-form-group">
-              <label>CVV</label>
-              <input
-                type="text"
-                name="cvv"
-                value={formData.cvv}
-                onChange={handleCardChange}
-                placeholder="123"
-                maxLength={3}
-                className="pago-input"
-                required
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Nota de seguridad */}
         <div className="pago-security-note">
-          <p>🔒 Tus datos de pago son procesados de forma segura a través de Wompi</p>
+          <p>
+            <Lock size={16} aria-hidden />
+            Tus datos de pago se procesan de forma segura a través de Wompi
+          </p>
         </div>
 
-        {/* Botones */}
+        {error && (
+          <div className="pago-security-note" role="alert">
+            <p>{error}</p>
+          </div>
+        )}
+
         <div className="pago-actions">
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || items.length === 0}
             className="pago-btn-submit"
           >
-            {isLoading ? "Procesando..." : `Pagar $${monto.toLocaleString("es-CO")}`}
+            {isLoading
+              ? "Abriendo Wompi..."
+              : `Pagar $${monto.toLocaleString("es-CO")}`}
           </button>
         </div>
       </form>
 
-      {/* Información sobre Wompi */}
       <div className="pago-info">
         <p>
           Potenciado por{" "}

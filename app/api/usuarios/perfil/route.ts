@@ -1,22 +1,58 @@
 import { NextRequest, NextResponse } from "next/server";
+import jwt from "jsonwebtoken";
+import pool from "@/lib/db";
+import { JWT_SECRET } from "@/lib/config";
 
-// Simulamos una base de datos en memoria (en producción usarías una BD real)
-const usuariosDB: Map<string, any> = new Map();
+interface JwtPayload {
+  id: number;
+}
+
+type DbProfile = {
+  id: number;
+  nombre: string;
+  correo: string | null;
+  telefono: string | null;
+  direccion: string | null;
+};
+
+function getUserId(request: NextRequest): number | null {
+  const token = request.headers.get("Authorization")?.replace("Bearer ", "");
+
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
+    return typeof decoded.id === "number" ? decoded.id : null;
+  } catch {
+    return null;
+  }
+}
+
+function toProfile(row: DbProfile) {
+  return {
+    id: row.id,
+    nombre: row.nombre,
+    email: row.correo,
+    telefono: row.telefono ?? "",
+    direccion: row.direccion ?? "",
+  };
+}
 
 export async function PUT(request: NextRequest) {
   try {
-    const token = request.headers.get("Authorization")?.replace("Bearer ", "");
-    
-    if (!token) {
+    const userId = getUserId(request);
+
+    if (userId === null) {
       return NextResponse.json(
-        { msg: "No autorizado - Token requerido" },
+        { msg: "No autorizado - Token inválido o ausente" },
         { status: 401 }
       );
     }
 
     const { nombre, email, telefono, direccion } = await request.json();
 
-    // Validaciones básicas
     if (!nombre || !email) {
       return NextResponse.json(
         { msg: "Nombre y email son requeridos" },
@@ -24,35 +60,30 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    // Validar formato de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { msg: "Email inválido" },
-        { status: 400 }
-      );
+      return NextResponse.json({ msg: "Email inválido" }, { status: 400 });
     }
 
-    // En una aplicación real, aquí verificarías el token y obtendrías el userId
-    // Por ahora usamos el token como ID de usuario
-    const userId = token;
+    const result = await pool.query<DbProfile>(
+      `UPDATE usuarios
+       SET nombre = $1, correo = $2, telefono = $3, direccion = $4
+       WHERE id = $5
+       RETURNING id, nombre, correo, telefono, direccion`,
+      [nombre, email, telefono || "", direccion || "", userId]
+    );
 
-    // Actualizar usuario en la "base de datos"
-    const usuarioActualizado = {
-      id: userId,
-      nombre,
-      email,
-      telefono: telefono || "",
-      direccion: direccion || "",
-      updatedAt: new Date().toISOString(),
-    };
-
-    usuariosDB.set(userId, usuarioActualizado);
+    if (result.rows.length === 0) {
+      return NextResponse.json(
+        { msg: "Usuario no encontrado" },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json(
       {
         msg: "Perfil actualizado exitosamente",
-        usuario: usuarioActualizado,
+        usuario: toProfile(result.rows[0]),
       },
       { status: 200 }
     );
@@ -65,28 +96,30 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-// GET para obtener el perfil del usuario
 export async function GET(request: NextRequest) {
   try {
-    const token = request.headers.get("Authorization")?.replace("Bearer ", "");
+    const userId = getUserId(request);
 
-    if (!token) {
+    if (userId === null) {
       return NextResponse.json(
-        { msg: "No autorizado - Token requerido" },
+        { msg: "No autorizado - Token inválido o ausente" },
         { status: 401 }
       );
     }
 
-    const usuario = usuariosDB.get(token);
+    const result = await pool.query<DbProfile>(
+      "SELECT id, nombre, correo, telefono, direccion FROM usuarios WHERE id = $1",
+      [userId]
+    );
 
-    if (!usuario) {
+    if (result.rows.length === 0) {
       return NextResponse.json(
         { msg: "Usuario no encontrado" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json(usuario, { status: 200 });
+    return NextResponse.json(toProfile(result.rows[0]), { status: 200 });
   } catch (error) {
     console.error("Error al obtener perfil:", error);
     return NextResponse.json(
